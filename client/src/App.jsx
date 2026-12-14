@@ -1,6 +1,7 @@
 import { useState } from "react";
 import EssayEditor from "./EssayEditor.jsx";
 import TopicOptions from "./TopicOptions.jsx";
+import OutlineReview from "./OutlineReview.jsx";
 import { NOTES_WORD_LIMIT } from "./wordCount.js";
 
 export default function App() {
@@ -89,7 +90,7 @@ export default function App() {
           limit={NOTES_WORD_LIMIT}
           onTextChange={setOutline}
         >
-          {/* Space under the outline for outline feedback (EC-4). `outline` holds its plain text. */}
+          <OutlineReview topic={topic} guidance={guidance} outline={outline} />
         </EssayEditor>
         <EssayEditor />
       </div>
