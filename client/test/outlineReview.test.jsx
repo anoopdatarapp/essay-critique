@@ -49,11 +49,13 @@ describe("OutlineReview", () => {
 });
 
 describe("App outline review", () => {
-  it("puts the What Do You Think? button under the Outline & Notes editor", async () => {
+  it("puts the What Do You Think? button in the panel to the right of the Outline & Notes editor", async () => {
     const { default: App } = await import("../src/App.jsx");
     render(<App />);
     const button = screen.getByRole("button", { name: "What Do You Think?" });
-    expect(button.closest(".notes")).toBeTruthy();
+    const panel = button.closest(".outline-side");
+    expect(panel).toBeTruthy();
+    expect(panel.previousElementSibling.className).toBe("notes");
     expect(button.disabled).toBe(true);
   });
 });
