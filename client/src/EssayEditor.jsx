@@ -29,6 +29,7 @@ export default function EssayEditor({
   id = "essay",
   className = "essay",
   hint,
+  showLabel = true,
   onTextChange,
   children,
 }) {
@@ -80,7 +81,9 @@ export default function EssayEditor({
 
   return (
     <section className={className} aria-labelledby={`${id}-label`}>
-      <label className="field-label" id={`${id}-label`}>{label}</label>
+      <label className={showLabel ? "field-label" : "visually-hidden"} id={`${id}-label`}>
+        {label}
+      </label>
       <div className={`editor ${atLimit ? "editor--full" : ""}`}>
         <div className="toolbar" role="toolbar" aria-label={`${label} formatting`}>
           {TOOLBAR.map((t, i) =>
