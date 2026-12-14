@@ -2,6 +2,7 @@ import { useState } from "react";
 import EssayEditor from "./EssayEditor.jsx";
 import TopicOptions from "./TopicOptions.jsx";
 import OutlineReview from "./OutlineReview.jsx";
+import { useEssayCritique, CritiqueButton, CritiquePanel } from "./EssayCritique.jsx";
 import { NOTES_WORD_LIMIT } from "./wordCount.js";
 
 export default function App() {
@@ -12,6 +13,8 @@ export default function App() {
   const [error, setError] = useState("");
   const [outline, setOutline] = useState("");
   const [outlineOpen, setOutlineOpen] = useState(true);
+  const [essay, setEssay] = useState("");
+  const critique = useEssayCritique({ topic, guidance, outline, essay });
 
   async function suggestTopics() {
     setLoading(true);
@@ -114,9 +117,15 @@ export default function App() {
       </section>
 
       <div className="split essay-row">
-        <EssayEditor />
+        <EssayEditor onTextChange={setEssay}>
+          <CritiqueButton state={critique} />
+        </EssayEditor>
         <aside className="side-panel essay-side" aria-label="Essay feedback">
-          <p className="hint">Feedback on your essay will appear here.</p>
+          {critique.critique || critique.loading ? (
+            <CritiquePanel state={critique} />
+          ) : (
+            <p className="hint">Feedback on your essay will appear here.</p>
+          )}
         </aside>
       </div>
     </main>
