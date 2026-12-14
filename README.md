@@ -36,6 +36,11 @@ The repo deploys to Vercel as is: `vercel.json` installs both packages, builds t
 npm test
 ```
 
+## Prompts and evals
+
+- [docs/PROMPTS.md](docs/PROMPTS.md) shows every prompt the app sends to Claude (system prompt, an example user message, and the output schema), generated from the code. After editing a prompt, run `npm run prompts --prefix server`.
+- [server/evals](server/evals/README.md) runs those prompts on sample student inputs and scores the replies with code checks and a Claude judge: `npm run eval --prefix server` (needs `ANTHROPIC_API_KEY`).
+
 ## Layout
 
 - `api/index.js` Vercel entry point; wraps the Express app from `server/src/app.js`.
