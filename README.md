@@ -5,7 +5,7 @@ A React + Node app that helps college students write essays.
 Page layout (Jira EC-1):
 
 - Header "Your Essay Guide"
-- **Essay Topic** text field, with a **Give me a topic** button that asks Claude (`claude-opus-5-5` via the Anthropic API) for a college-level essay topic
+- **Essay Topic** text field, with a **Give me a topic** button (Jira EC-2). It asks Claude (`claude-opus-5-5` via the Anthropic API) for three college-level essay prompts, one from each angle: Foundational / Core, Contemporary / Applied, and Interdisciplinary / Counter-intuitive. Each is a driving question plus brief guidance on what to analyze or defend, scoped for a 1,500 to 2,500 word essay. Picking one fills the topic box and shows its guidance under it. If the student typed a subject first, the prompts are about that subject; otherwise the server picks a subject area at random.
 - A rich text editor (Tiptap: bold, italic, underline, strikethrough, headings, lists, quotes, undo/redo) with a 2,500-word limit and a live `N / 2,500 words` counter. Edits that would go past the limit are blocked, with a short notice; deleting is always allowed.
 
 ## Run it
@@ -38,5 +38,5 @@ npm test
 ## Layout
 
 - `api/index.js` Vercel entry point; wraps the Express app from `server/src/app.js`.
-- `server/` Express API. `POST /api/topic` returns `{ topic }`. The key is read from `ANTHROPIC_API_KEY` on the server and never sent to the browser. Refusals fall back to another model server-side (`fallbacks: "default"`).
+- `server/` Express API. `POST /api/topics` takes an optional `{ subject }` and returns `{ topics: [{ angle, label, question, guidance }] }` (three, in angle order). The prompt and rules live in `server/src/topic.js`; the reply is constrained to a JSON schema with structured outputs. The key is read from `ANTHROPIC_API_KEY` on the server and never sent to the browser. Refusals fall back to another model server-side (`fallbacks: "default"`).
 - `client/` Vite + React page. `src/WordLimit.js` enforces the word limit inside the editor.

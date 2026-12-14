@@ -1,6 +1,6 @@
 import express from "express";
 import Anthropic from "@anthropic-ai/sdk";
-import { generateTopic, TopicError } from "./topic.js";
+import { generateTopics, TopicError } from "./topic.js";
 
 export function createApp({ client }) {
   const app = express();
@@ -8,12 +8,12 @@ export function createApp({ client }) {
 
   app.get("/api/health", (_req, res) => res.json({ ok: true }));
 
-  app.post("/api/topic", async (req, res) => {
-    const previous =
-      typeof req.body?.previous === "string" ? req.body.previous.slice(0, 500) : undefined;
+  app.post("/api/topics", async (req, res) => {
+    const subject =
+      typeof req.body?.subject === "string" ? req.body.subject.trim().slice(0, 500) : "";
     try {
-      const topic = await generateTopic(client, { previous });
-      res.json({ topic });
+      const topics = await generateTopics(client, { subject: subject || undefined });
+      res.json({ topics });
     } catch (err) {
       if (err instanceof TopicError) {
         return res.status(502).json({ error: err.message });
@@ -30,7 +30,7 @@ export function createApp({ client }) {
         return res.status(502).json({ error: "Couldn't reach the topic generator. Please try again." });
       }
       console.error(err);
-      res.status(500).json({ error: "Something went wrong generating a topic." });
+      res.status(500).json({ error: "Something went wrong generating topics." });
     }
   });
 
