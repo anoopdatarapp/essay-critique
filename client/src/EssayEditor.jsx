@@ -22,7 +22,16 @@ const TOOLBAR = [
   { label: "↷", title: "Redo", run: (c) => c.redo(), can: (c) => c.redo() },
 ];
 
-export default function EssayEditor({ limit = WORD_LIMIT }) {
+export default function EssayEditor({
+  limit = WORD_LIMIT,
+  label = "Your Essay",
+  ariaLabel = "Essay",
+  id = "essay",
+  className = "essay",
+  hint,
+  onTextChange,
+  children,
+}) {
   const [blocked, setBlocked] = useState(false);
   const timer = useRef();
 
@@ -38,12 +47,13 @@ export default function EssayEditor({ limit = WORD_LIMIT }) {
         },
       }),
     ],
+    onUpdate: ({ editor: e }) => onTextChange?.(docText(e.state.doc)),
     editorProps: {
       attributes: {
         class: "editor-content",
         role: "textbox",
         "aria-multiline": "true",
-        "aria-label": "Essay",
+        "aria-label": ariaLabel,
       },
     },
   });
@@ -69,10 +79,10 @@ export default function EssayEditor({ limit = WORD_LIMIT }) {
   const nearLimit = words >= limit * 0.9;
 
   return (
-    <section className="essay">
-      <label className="field-label" id="essay-label">Your Essay</label>
+    <section className={className} aria-labelledby={`${id}-label`}>
+      <label className="field-label" id={`${id}-label`}>{label}</label>
       <div className={`editor ${atLimit ? "editor--full" : ""}`}>
-        <div className="toolbar" role="toolbar" aria-label="Formatting">
+        <div className="toolbar" role="toolbar" aria-label={`${label} formatting`}>
           {TOOLBAR.map((t, i) =>
             t.sep ? (
               <span key={i} className="toolbar-sep" />
@@ -102,11 +112,13 @@ export default function EssayEditor({ limit = WORD_LIMIT }) {
         </span>
         <span
           className={`word-counter ${atLimit ? "is-full" : nearLimit ? "is-near" : ""}`}
-          data-testid="word-counter"
+          data-testid={`${id}-word-counter`}
         >
           {words.toLocaleString()} / {limit.toLocaleString()} words
         </span>
       </div>
+      {hint && <p className="editor-hint">{hint}</p>}
+      {children}
     </section>
   );
 }

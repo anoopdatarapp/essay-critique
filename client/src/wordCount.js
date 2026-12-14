@@ -1,4 +1,5 @@
 export const WORD_LIMIT = 2500;
+export const NOTES_WORD_LIMIT = 1000;
 
 /** Count words in plain text: runs of non-whitespace characters. */
 export function countWords(text) {
