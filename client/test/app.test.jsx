@@ -4,7 +4,7 @@ import { Editor } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import App from "../src/App.jsx";
 import { WordLimit } from "../src/WordLimit.js";
-import { countWords, docText } from "../src/wordCount.js";
+import { countWords, docText, NOTES_WORD_LIMIT } from "../src/wordCount.js";
 
 afterEach(() => {
   cleanup();
@@ -35,6 +35,15 @@ describe("WordLimit", () => {
     expect(countWords(docText(editor.state.doc))).toBe(0);
     editor.destroy();
   });
+
+  it("caps notes at 1,000 words", () => {
+    const editor = makeEditor(NOTES_WORD_LIMIT);
+    editor.commands.setContent(`<p>${Array(1000).fill("w").join(" ")}</p>`);
+    expect(countWords(docText(editor.state.doc))).toBe(1000);
+    editor.commands.insertContentAt(editor.state.doc.content.size - 1, " extra");
+    expect(countWords(docText(editor.state.doc))).toBe(1000);
+    editor.destroy();
+  });
 });
 
 describe("App", () => {
@@ -43,8 +52,18 @@ describe("App", () => {
     expect(screen.getByRole("heading", { name: "Your Essay Guide" })).toBeTruthy();
     expect(screen.getByLabelText("Essay Topic")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Give me a topic" })).toBeTruthy();
-    expect(screen.getByTestId("word-counter").textContent).toBe("0 / 2,500 words");
-    expect(screen.getByRole("toolbar", { name: "Formatting" })).toBeTruthy();
+    expect(screen.getByTestId("essay-word-counter").textContent).toBe("0 / 2,500 words");
+    expect(screen.getByRole("toolbar", { name: "Your Essay formatting" })).toBeTruthy();
+  });
+
+  it("shows an outline and notes editor on the left with a 1,000-word limit", () => {
+    const { container } = render(<App />);
+    expect(screen.getByRole("textbox", { name: "Outline and notes" })).toBeTruthy();
+    expect(screen.getByRole("toolbar", { name: "Outline & Notes formatting" })).toBeTruthy();
+    expect(screen.getByTestId("notes-word-counter").textContent).toBe("0 / 1,000 words");
+    const columns = container.querySelector(".workspace").children;
+    expect(columns[0].className).toBe("notes");
+    expect(columns[1].className).toBe("essay");
   });
 
   const TOPICS = [

@@ -14,7 +14,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
-.page { max-width: 860px; margin: 0 auto; padding: 40px 20px 64px; }
+.page { max-width: 1240px; margin: 0 auto; padding: 40px 20px 64px; }
 .page-header h1 { margin: 0 0 32px; font-size: 2.2rem; letter-spacing: -0.01em; }
 .field-label { display: block; font-weight: 600; margin-bottom: 8px; }
 .topic { margin-bottom: 32px; }
@@ -73,4 +73,8 @@ button.link { font: inherit; border: 0; background: none; color: var(--accent); 
 .topic-option-angle { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); }
 .topic-option-question { font-weight: 600; line-height: 1.4; }
 .topic-option-guidance { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.notes .editor-content { min-height: 420px; }
+.editor-hint { color: var(--muted); font-size: 0.85rem; margin: 4px 0 0; }
+@media (max-width: 900px) { .workspace { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .topic-row { flex-direction: column; } }

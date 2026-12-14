@@ -1,6 +1,7 @@
 import { useState } from "react";
 import EssayEditor from "./EssayEditor.jsx";
 import TopicOptions from "./TopicOptions.jsx";
+import { NOTES_WORD_LIMIT } from "./wordCount.js";
 
 export default function App() {
   const [topic, setTopic] = useState("");
@@ -8,6 +9,7 @@ export default function App() {
   const [options, setOptions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [outline, setOutline] = useState("");
 
   async function suggestTopics() {
     setLoading(true);
@@ -77,7 +79,20 @@ export default function App() {
         )}
       </section>
 
-      <EssayEditor />
+      <div className="workspace">
+        <EssayEditor
+          id="notes"
+          className="notes"
+          label="Outline & Notes"
+          ariaLabel="Outline and notes"
+          hint="Plan your argument here: thesis, main points, evidence, and rough notes."
+          limit={NOTES_WORD_LIMIT}
+          onTextChange={setOutline}
+        >
+          {/* Space under the outline for outline feedback (EC-4). `outline` holds its plain text. */}
+        </EssayEditor>
+        <EssayEditor />
+      </div>
     </main>
   );
 }
