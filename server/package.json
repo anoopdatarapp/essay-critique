@@ -5,7 +5,9 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "eval": "node evals/run.js",
+    "prompts": "node evals/prompts-doc.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
