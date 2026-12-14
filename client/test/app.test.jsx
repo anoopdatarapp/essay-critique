@@ -56,14 +56,37 @@ describe("App", () => {
     expect(screen.getByRole("toolbar", { name: "Your Essay formatting" })).toBeTruthy();
   });
 
-  it("shows an outline and notes editor on the left with a 1,000-word limit", () => {
+  it("shows the outline and notes editor above the essay with a 1,000-word limit", () => {
     const { container } = render(<App />);
     expect(screen.getByRole("textbox", { name: "Outline and notes" })).toBeTruthy();
     expect(screen.getByRole("toolbar", { name: "Outline & Notes formatting" })).toBeTruthy();
     expect(screen.getByTestId("notes-word-counter").textContent).toBe("0 / 1,000 words");
-    const columns = container.querySelector(".workspace").children;
-    expect(columns[0].className).toBe("notes");
-    expect(columns[1].className).toBe("essay");
+    const outlineRow = container.querySelector(".outline-row");
+    const essayRow = container.querySelector(".essay-row");
+    // Outline section comes before the essay in the page.
+    expect(outlineRow.compareDocumentPosition(essayRow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(outlineRow.children[0].className).toBe("notes");
+    expect(outlineRow.children[1].classList.contains("outline-side")).toBe(true);
+    expect(essayRow.children[0].className).toBe("essay");
+    expect(essayRow.children[1].getAttribute("aria-label")).toBe("Essay feedback");
+  });
+
+  it("collapses and expands the outline section without losing it", () => {
+    render(<App />);
+    const toggle = screen.getByRole("button", { name: /Outline & Notes/ });
+    const body = document.getElementById("outline-body");
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(body.hidden).toBe(false);
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(body.hidden).toBe(true);
+    // Still mounted, so whatever was typed is kept.
+    expect(body.querySelector(".notes")).toBeTruthy();
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(body.hidden).toBe(false);
   });
 
   const TOPICS = [

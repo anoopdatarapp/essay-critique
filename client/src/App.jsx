@@ -11,6 +11,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [outline, setOutline] = useState("");
+  const [outlineOpen, setOutlineOpen] = useState(true);
 
   async function suggestTopics() {
     setLoading(true);
@@ -80,19 +81,43 @@ export default function App() {
         )}
       </section>
 
-      <div className="workspace">
-        <EssayEditor
-          id="notes"
-          className="notes"
-          label="Outline & Notes"
-          ariaLabel="Outline and notes"
-          hint="Plan your argument here: thesis, main points, evidence, and rough notes."
-          limit={NOTES_WORD_LIMIT}
-          onTextChange={setOutline}
-        >
-          <OutlineReview topic={topic} guidance={guidance} outline={outline} />
-        </EssayEditor>
+      <section className="outline-section" aria-labelledby="outline-toggle">
+        <h2 className="section-heading">
+          <button
+            type="button"
+            id="outline-toggle"
+            className="section-toggle"
+            aria-expanded={outlineOpen}
+            aria-controls="outline-body"
+            onClick={() => setOutlineOpen((open) => !open)}
+          >
+            <span className="chevron" aria-hidden="true">{outlineOpen ? "▾" : "▸"}</span>
+            Outline &amp; Notes
+          </button>
+        </h2>
+        {/* Kept mounted while collapsed so the outline text isn't lost. */}
+        <div id="outline-body" className="split outline-row" hidden={!outlineOpen}>
+          <EssayEditor
+            id="notes"
+            className="notes"
+            label="Outline & Notes"
+            showLabel={false}
+            ariaLabel="Outline and notes"
+            hint="Plan your argument here: thesis, main points, evidence, and rough notes."
+            limit={NOTES_WORD_LIMIT}
+            onTextChange={setOutline}
+          />
+          <aside className="side-panel outline-side" aria-label="Outline feedback panel">
+            <OutlineReview topic={topic} guidance={guidance} outline={outline} />
+          </aside>
+        </div>
+      </section>
+
+      <div className="split essay-row">
         <EssayEditor />
+        <aside className="side-panel essay-side" aria-label="Essay feedback">
+          <p className="hint">Feedback on your essay will appear here.</p>
+        </aside>
       </div>
     </main>
   );
