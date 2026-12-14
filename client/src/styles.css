@@ -127,6 +127,11 @@ button.link { font: inherit; border: 0; background: none; color: var(--accent); 
 }
 /* EC-5: essay critique */
 .essay-critique-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+/* EC-7: keep the button on screen while the essay is in view, instead of below the fold under a tall editor. */
+.essay > .essay-critique-actions {
+  position: sticky; bottom: 0; z-index: 1;
+  padding: 10px 0 12px; background: var(--bg); border-top: 1px solid transparent;
+}
 .essay-critique-actions .hint, .essay-critique-actions .error { margin: 0; flex-basis: 100%; }
 .citation-style { font-size: 0.9rem; color: var(--muted); }
 .citation-style select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); }
