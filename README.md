@@ -21,6 +21,14 @@ npm run dev:client                    # app on http://localhost:5173 (proxies /a
 
 Production: `npm run build && npm start`, then open http://localhost:3001.
 
+## Deploy to Vercel
+
+The repo deploys to Vercel as is: `vercel.json` installs both packages, builds the client into `client/dist`, and `api/index.js` runs the same Express app as a serverless function for every `/api/*` request.
+
+1. Import the GitHub repo in Vercel (Add New → Project). Leave Framework Preset as "Other"; `vercel.json` sets the build.
+2. Add the environment variable `ANTHROPIC_API_KEY` (Production and Preview).
+3. Deploy. Every push to `main` deploys to production, and every pull request gets its own preview link.
+
 ## Tests
 
 ```bash
@@ -29,5 +37,6 @@ npm test
 
 ## Layout
 
+- `api/index.js` Vercel entry point; wraps the Express app from `server/src/app.js`.
 - `server/` Express API. `POST /api/topic` returns `{ topic }`. The key is read from `ANTHROPIC_API_KEY` on the server and never sent to the browser. Refusals fall back to another model server-side (`fallbacks: "default"`).
 - `client/` Vite + React page. `src/WordLimit.js` enforces the word limit inside the editor.
