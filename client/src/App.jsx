@@ -1,30 +1,39 @@
 import { useState } from "react";
 import EssayEditor from "./EssayEditor.jsx";
+import TopicOptions from "./TopicOptions.jsx";
 
 export default function App() {
   const [topic, setTopic] = useState("");
+  const [guidance, setGuidance] = useState("");
+  const [options, setOptions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function suggestTopic() {
+  async function suggestTopics() {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch("/api/topic", {
+      const res = await fetch("/api/topics", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ previous: topic || undefined }),
+        body: JSON.stringify({ subject: topic.trim() || undefined }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.topic) {
-        throw new Error(data.error || "Couldn't get a topic. Please try again.");
+      if (!res.ok || !Array.isArray(data.topics) || data.topics.length === 0) {
+        throw new Error(data.error || "Couldn't get topics. Please try again.");
       }
-      setTopic(data.topic);
+      setOptions(data.topics);
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
+  }
+
+  function chooseTopic(option) {
+    setTopic(option.question);
+    setGuidance(option.guidance);
+    setOptions([]);
   }
 
   return (
@@ -40,17 +49,31 @@ export default function App() {
             id="essay-topic"
             type="text"
             value={topic}
-            onChange={(e) => setTopic(e.target.value)}
-            placeholder="Type your own topic, or ask for one"
+            onChange={(e) => {
+              setTopic(e.target.value);
+              setGuidance("");
+            }}
+            placeholder="Type a subject or your own topic, or ask for one"
           />
-          <button type="button" className="primary" onClick={suggestTopic} disabled={loading}>
+          <button type="button" className="primary" onClick={suggestTopics} disabled={loading}>
             {loading ? "Thinking…" : "Give me a topic"}
           </button>
         </div>
+        {!loading && !error && options.length === 0 && !guidance && (
+          <p className="hint">Tip: type a subject first (for example, "climate policy") to get topics about it.</p>
+        )}
+        {guidance && (
+          <p className="topic-guidance" data-testid="topic-guidance">
+            <strong>What to analyze or defend:</strong> {guidance}
+          </p>
+        )}
         {error && (
           <p className="error" role="alert">
             {error}
           </p>
+        )}
+        {options.length > 0 && (
+          <TopicOptions options={options} onChoose={chooseTopic} onClose={() => setOptions([])} />
         )}
       </section>
 

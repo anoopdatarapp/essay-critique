@@ -52,4 +52,25 @@ button.primary:disabled { opacity: 0.7; cursor: progress; }
 .word-counter { color: var(--muted); font-variant-numeric: tabular-nums; }
 .word-counter.is-near { color: var(--warn); font-weight: 600; }
 .word-counter.is-full { color: var(--danger); font-weight: 600; }
+.hint { color: var(--muted); font-size: 0.9rem; margin: 8px 0 0; }
+.topic-guidance {
+  margin: 10px 0 0; padding: 10px 12px; border-left: 3px solid var(--accent);
+  background: #eef2fd; border-radius: 0 8px 8px 0; font-size: 0.95rem; line-height: 1.5;
+}
+.topic-options { margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.topic-options-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px; border-bottom: 1px solid var(--line); font-weight: 600;
+}
+.topic-options ul { list-style: none; margin: 0; padding: 8px; display: grid; gap: 8px; }
+button.link { font: inherit; border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0; }
+.topic-option {
+  display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left; font: inherit;
+  padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card);
+  color: var(--ink); cursor: pointer;
+}
+.topic-option:hover, .topic-option:focus-visible { border-color: var(--accent); background: #f5f8ff; outline: none; }
+.topic-option-angle { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); }
+.topic-option-question { font-weight: 600; line-height: 1.4; }
+.topic-option-guidance { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
 @media (max-width: 560px) { .topic-row { flex-direction: column; } }

@@ -47,16 +47,39 @@ describe("App", () => {
     expect(screen.getByRole("toolbar", { name: "Formatting" })).toBeTruthy();
   });
 
-  it("fills the topic field from the API", async () => {
-    vi.spyOn(globalThis, "fetch").mockResolvedValue({
+  const TOPICS = [
+    { angle: "foundational", label: "Foundational / Core", question: "Q1?", guidance: "Defend a reading of X." },
+    { angle: "contemporary", label: "Contemporary / Applied", question: "Q2?", guidance: "Use a case study." },
+    { angle: "interdisciplinary", label: "Interdisciplinary / Counter-intuitive", question: "Q3?", guidance: "Bring in economics." },
+  ];
+
+  it("shows three topics and fills the topic box with the one picked", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue({
       ok: true,
-      json: async () => ({ topic: "Is social media good for democracy?" }),
+      json: async () => ({ topics: TOPICS }),
     });
     render(<App />);
+    fireEvent.change(screen.getByLabelText("Essay Topic"), { target: { value: "democracy" } });
     fireEvent.click(screen.getByRole("button", { name: "Give me a topic" }));
-    await waitFor(() =>
-      expect(screen.getByLabelText("Essay Topic").value).toBe("Is social media good for democracy?"),
-    );
+
+    const choices = await screen.findAllByRole("button", { name: /^Use topic:/ });
+    expect(choices).toHaveLength(3);
+    expect(screen.getByText("Contemporary / Applied")).toBeTruthy();
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ subject: "democracy" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Use topic: Q2?" }));
+    expect(screen.getByLabelText("Essay Topic").value).toBe("Q2?");
+    expect(screen.getByTestId("topic-guidance").textContent).toMatch(/Use a case study/);
+    expect(screen.queryByRole("region", { name: "Suggested topics" })).toBeNull();
+  });
+
+  it("can close the suggestions without picking one", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue({ ok: true, json: async () => ({ topics: TOPICS }) });
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Give me a topic" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("region", { name: "Suggested topics" })).toBeNull();
+    expect(screen.getByLabelText("Essay Topic").value).toBe("");
   });
 
   it("shows an error when the API fails", async () => {
